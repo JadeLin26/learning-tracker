@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>网课追踪 · Learning Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">L/T</span>
+      <span class="brand-title">网课追踪</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" id="btn-sync" title="同步云端">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+          <path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+        </svg>
+      </button>
+      <button class="btn-icon" id="btn-settings" title="设置">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <button class="btn-primary" id="btn-add">+ 添加</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- Dashboard summary -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">今日学习</div>
+        <div class="stat-value" id="stat-today">0h</div>
+        <div class="stat-sub" id="stat-today-sub">还没有学习记录</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">累计观看</div>
+        <div class="stat-value" id="stat-total">0h</div>
+        <div class="stat-sub" id="stat-total-sub">0 个学习日</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">学习中</div>
+        <div class="stat-value" id="stat-learning">0</div>
+        <div class="stat-sub" id="stat-learning-sub">个课程</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">待看清单</div>
+        <div class="stat-value" id="stat-wishlist">0</div>
+        <div class="stat-sub" id="stat-wishlist-sub">个课程</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">最近 7 天</div>
+        <canvas id="chart-week" height="120"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">领域分布</div>
+        <div class="chart-pie-wrap">
+          <canvas id="chart-pie" width="160" height="160"></canvas>
+          <div class="pie-legend" id="pie-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter bar -->
+    <section class="filter-bar">
+      <div class="filter-group" id="filter-status">
+        <button class="filter-chip active" data-status="all">全部 <span class="count" data-count-all></span></button>
+        <button class="filter-chip" data-status="learning">学习中 <span class="count" data-count-learning></span></button>
+        <button class="filter-chip" data-status="wishlist">待看 <span class="count" data-count-wishlist></span></button>
+        <button class="filter-chip" data-status="done">完成 <span class="count" data-count-done></span></button>
+        <button class="filter-chip" data-status="archived">归档 <span class="count" data-count-archived></span></button>
+      </div>
+      <div class="filter-spacer"></div>
+      <div class="filter-search">
+        <input type="search" id="search-input" placeholder="搜索标题/UP主/标签…">
+      </div>
+      <div class="filter-group" id="filter-category"></div>
+    </section>
+
+    <!-- Course list -->
+    <section class="course-list" id="course-list"></section>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <div class="empty-icon">📺</div>
+      <div class="empty-title">还没有收藏的网课</div>
+      <div class="empty-hint">点击右上角的「+ 添加」粘贴 B站 / 油管 / 微博 / 小红书 链接</div>
+    </div>
+  </main>
+
+  <!-- Add Modal -->
+  <div class="modal" id="modal-add" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body">
+      <div class="modal-header">
+        <h2>添加网课</h2>
+        <button class="btn-icon" data-close>✕</button>
+      </div>
+      <div class="modal-content">
+        <label class="form-label">视频链接</label>
+        <input type="url" id="add-url" placeholder="粘贴 B站 / 油管 / 微博 / 小红书 链接" autocomplete="off">
+
+        <div class="add-actions">
+          <button class="btn-secondary" id="add-fetch">解析元数据</button>
+          <span class="hint" id="add-hint"></span>
+        </div>
+
+        <div class="preview" id="add-preview" hidden>
+          <div class="preview-left">
+            <img id="prev-cover" alt="">
+          </div>
+          <div class="preview-right">
+            <div class="form-row">
+              <label>标题</label>
+              <input type="text" id="prev-title">
+            </div>
+            <div class="form-row two">
+              <div>
+                <label>UP主/作者</label>
+                <input type="text" id="prev-author">
+              </div>
+              <div>
+                <label>总时长</label>
+                <input type="text" id="prev-duration" placeholder="HH:MM:SS 或秒数">
+              </div>
+            </div>
+            <div class="form-row two">
+              <div>
+                <label>平台</label>
+                <input type="text" id="prev-platform" readonly>
+              </div>
+              <div>
+                <label>分类</label>
+                <input type="text" id="prev-category" placeholder="留空让 AI 自动分类">
+              </div>
+            </div>
+            <div class="form-row">
+              <label>简介</label>
+              <textarea id="prev-description" rows="2"></textarea>
+            </div>
+            <div class="form-row">
+              <label>初始状态</label>
+              <div class="seg-control" id="prev-status">
+                <button data-status="wishlist" class="active">待看</button>
+                <button data-status="learning">学习中</button>
+                <button data-status="done">已完成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-secondary" data-close>取消</button>
+          <button class="btn-primary" id="add-save" disabled>保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Detail Modal -->
+  <div class="modal" id="modal-detail" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body wide">
+      <div class="modal-header">
+        <h2 id="detail-title">课程详情</h2>
+        <button class="btn-icon" data-close>✕</button>
+      </div>
+      <div class="modal-content" id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="modal-settings" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body">
+      <div class="modal-header">
+        <h2>设置</h2>
+        <button class="btn-icon" data-close>✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="form-row">
+          <label>Supabase URL</label>
+          <input type="url" id="set-sb-url" placeholder="https://xxxxx.supabase.co">
+        </div>
+        <div class="form-row">
+          <label>Supabase anon key</label>
+          <input type="password" id="set-sb-key" placeholder="eyJhbG…">
+        </div>
+        <div class="form-row">
+          <label>Gemini API key（用于自动分类）</label>
+          <input type="password" id="set-gemini-key" placeholder="AIza…">
+        </div>
+        <div class="form-row">
+          <label>设备/用户标识</label>
+          <input type="text" id="set-device-id" placeholder="user_default">
+        </div>
+        <div class="settings-tools">
+          <button class="btn-secondary" id="btn-export-json">导出全部数据</button>
+          <button class="btn-secondary" id="btn-import-json">导入数据</button>
+          <input type="file" id="import-file" accept=".json" hidden>
+          <button class="btn-secondary" id="btn-show-schema">查看建表 SQL</button>
+        </div>
+        <div class="hint">
+          数据本地存 localStorage，云端同步到 Supabase（公开 anon key，仅你自己用）。
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" data-close>取消</button>
+          <button class="btn-primary" id="settings-save">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module">
+    import { init } from './js/app.js';
+    init();
+  </script>
+</body>
+</html>

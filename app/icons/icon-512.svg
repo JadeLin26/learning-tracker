@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#0a0a0a"/>
+  <text x="256" y="278" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif"
+        font-size="180" font-weight="700" fill="#ffffff" letter-spacing="-4">L/T</text>
+  <rect x="116" y="320" width="280" height="6" rx="3" fill="#2563eb"/>
+  <rect x="116" y="334" width="180" height="6" rx="3" fill="#3b3b3b"/>
+</svg>
