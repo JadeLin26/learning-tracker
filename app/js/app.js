@@ -15,11 +15,14 @@ import {
   setSupabaseConfig,
   getSupabaseConfig,
   getDeviceId,
+  getUserId,
   statsToday,
   statsOverall,
   statsLastNDays,
   statsByCategory,
+  backfillPublicLinks,
 } from './store.js';
+import { findOrCreatePublicCourse } from './public.js';
 import {
   detectPlatform,
   fetchMeta,
@@ -657,6 +660,9 @@ function openDetail(id) {
       <button class="btn-secondary" data-act="status" data-value="done" ${c.status === 'done' ? 'disabled' : ''}>标记完成</button>
       <button class="btn-secondary" data-act="status" data-value="archived" ${c.status === 'archived' ? 'disabled' : ''}>归档</button>
       <div style="flex:1"></div>
+      ${c.public_course_id
+        ? `<a class="btn-secondary" href="../c/?id=${c.public_course_id}" target="_blank" rel="noopener" title="跳转到这门课的公开详情页（评分/评语聚合）">公开页 ↗</a>`
+        : `<button class="btn-secondary" data-act="link-public" title="把这门课加入公共课程库">关联公共库</button>`}
       <button class="btn-secondary" data-act="edit">编辑</button>
       <button class="btn-secondary" data-act="open">打开链接</button>
       <button class="btn-danger" data-act="delete">删除</button>
@@ -719,6 +725,40 @@ function handleDetailAction(id, act, value) {
     render();
   } else if (act === 'edit') {
     openEditInline(id);
+  } else if (act === 'link-public') {
+    linkCourseToPublicNow(id);
+  }
+}
+
+async function linkCourseToPublicNow(id) {
+  const c = getCourse(id);
+  if (!c) return;
+  if (!hasSupabaseConfig()) { toast('请先在设置里配置 Supabase'); return; }
+  toast('正在写入公共课程库…');
+  try {
+    const pc = await findOrCreatePublicCourse({
+      url: c.url,
+      platform: c.platform,
+      external_id: c.external_id,
+      title: c.title,
+      author: c.author,
+      cover_url: c.cover_url,
+      description: c.description,
+      duration_seconds: c.duration_seconds,
+      episode_count: c.episode_count,
+      category: c.category,
+      category_label: c.category_label,
+      tags: c.tags,
+    });
+    if (pc && pc.id) {
+      updateCourse(id, { public_course_id: pc.id });
+      toast('已关联到公共库');
+      openDetail(id);
+    } else {
+      toast('关联失败，请稍后重试');
+    }
+  } catch (e) {
+    toast('关联失败：' + (e.message || e));
   }
 }
 

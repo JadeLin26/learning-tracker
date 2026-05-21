@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         网课追踪 · Learning Tracker
+// @name         学了吖 · Xueleia
 // @namespace    https://github.com/jadelin26/learning-tracker
 // @version      0.1.0
 // @description  在 B站 / 油管视频页注入一个面板：一键添加到 Learning Tracker 学习追踪器，并实时同步播放进度。
@@ -169,10 +169,10 @@
   // Floating panel UI
   // ============================================================
   const PANEL_HTML = `
-    <div id="lt-fab" title="网课追踪">📚</div>
+    <div id="lt-fab" title="学了吖">学!</div>
     <div id="lt-panel" hidden>
       <div class="lt-head">
-        <span>📚 网课追踪</span>
+        <span>📚 学了吖</span>
         <button id="lt-close">×</button>
       </div>
       <div class="lt-body">

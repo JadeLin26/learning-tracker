@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>课程详情 · 学了吖</title>
+<meta property="og:title" content="学了吖 · 课程详情">
+<meta property="og:description" content="散落在各平台的网课，统一管理 + 打分点评 + 学习足迹分享">
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --border: #e5e5e5;
+    --text: #111111;
+    --text-muted: #6b7280;
+    --text-faint: #9ca3af;
+    --accent: #2563eb;
+    --warm: #f59e0b;
+    --star: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar .brand { display: flex; align-items: center; gap: 8px; }
+  .topbar .brand-mark {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #111, #1f2937 60%, var(--warm) 130%);
+    color: #fff; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .topbar .brand-title { font-weight: 600; font-size: 15px; }
+  .topbar .brand-sub { font-size: 11px; color: var(--text-muted); }
+  .topbar a.app-link {
+    font-size: 13px; padding: 6px 12px; border-radius: 6px;
+    background: var(--text); color: #fff;
+  }
+  .topbar a.app-link:hover { text-decoration: none; opacity: 0.9; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  .loading, .error {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 60px 20px; text-align: center; color: var(--text-muted);
+  }
+  .error strong { color: var(--text); display: block; margin-bottom: 6px; }
+
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display: grid; grid-template-columns: 280px 1fr;
+  }
+  .hero .cover { background: #111; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; color: #555; font-size: 36px; }
+  .hero .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .hero .info { padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .hero h1 { font-size: 22px; line-height: 1.3; font-weight: 700; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; color: var(--text-muted); align-items: center; }
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px;
+    background: #f3f4f6; color: #374151; font-size: 12px;
+  }
+  .tag.primary { background: #111; color: #fff; }
+  .tag.platform { color: #fff; font-weight: 600; }
+  .desc { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+  .stats-row {
+    margin-top: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; text-align: center;
+  }
+  .stat .v { font-size: 22px; font-weight: 700; }
+  .stat .l { font-size: 12px; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.3px; }
+
+  .stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+  .stars svg { width: 18px; height: 18px; }
+  .stars .filled { fill: var(--star); }
+  .stars .empty { fill: #e5e7eb; }
+
+  section.block {
+    margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
+  }
+  section.block h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; letter-spacing: 0.3px; }
+
+  .reviews { display: flex; flex-direction: column; gap: 14px; }
+  .review { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; }
+  .review .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .review .name { font-weight: 600; font-size: 13px; }
+  .review .when { color: var(--text-faint); font-size: 12px; margin-left: auto; }
+  .review .body { font-size: 14px; color: #374151; white-space: pre-wrap; }
+
+  .open-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; background: var(--text); color: #fff;
+    border-radius: 8px; font-size: 14px; font-weight: 600;
+  }
+  .open-btn:hover { text-decoration: none; opacity: 0.9; }
+
+  .cta-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 8px; background: #f3f4f6; color: #111;
+    border: 1px solid var(--border); font-size: 14px; cursor: pointer;
+  }
+  .btn-secondary:hover { background: #e5e7eb; text-decoration: none; }
+
+  .footer-note {
+    margin-top: 28px; text-align: center; font-size: 12px; color: var(--text-faint);
+  }
+
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero .cover { aspect-ratio: 16/9; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .topbar .brand-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../app/" style="color:inherit">
+    <span class="brand-mark">学!</span>
+    <span class="brand-title">学了吖</span>
+    <span class="brand-sub">散落的网课，一统的学习</span>
+  </a>
+  <a class="app-link" href="../app/">打开 App</a>
+</header>
+
+<main>
+  <div id="state-loading" class="loading">加载课程详情中…</div>
+  <div id="state-error" class="error" hidden>
+    <strong id="err-title">找不到这门课程</strong>
+    <div id="err-detail">URL 里需要带课程 id，例如 <code>?id=xxxxxx</code></div>
+  </div>
+
+  <div id="content" hidden>
+    <section class="hero">
+      <div class="cover" id="cover"><span>📚</span></div>
+      <div class="info">
+        <h1 id="title"></h1>
+        <div class="meta-row" id="meta-row"></div>
+        <div class="meta-row" id="meta-extra"></div>
+        <div class="desc" id="desc"></div>
+        <div class="cta-row">
+          <a class="open-btn" id="open-url" target="_blank" rel="noopener">去这门课的原始链接 →</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-row">
+      <div class="stat"><div class="v" id="s-duration">—</div><div class="l">总时长</div></div>
+      <div class="stat"><div class="v" id="s-learners">0</div><div class="l">学过的人</div></div>
+      <div class="stat"><div class="v" id="s-completed">0</div><div class="l">学完的人</div></div>
+      <div class="stat">
+        <div class="v">
+          <span id="s-rating">—</span>
+          <span class="stars" id="s-stars"></span>
+        </div>
+        <div class="l"><span id="s-rcount">0</span> 条评分</div>
+      </div>
+    </div>
+
+    <section class="block" id="block-reviews">
+      <h2>评分 & 评语</h2>
+      <div class="reviews" id="reviews-list"></div>
+    </section>
+  </div>
+
+  <div class="footer-note">
+    数据来自「学了吖」社区 · <a href="../app/">添加你的课程</a> · <a href="https://github.com/JadeLin26/learning-tracker" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</main>
+
+<script type="module">
+  // The detail page is fully static. Supabase URL + anon key are read
+  // from the visitor's localStorage if available (same browser they
+  // use the app from), or from the well-known `lt_supabase_url` /
+  // `lt_supabase_anon_key` keys. New visitors who haven't configured
+  // anything fall back to an embedded read-only config — see below.
+
+  // Embedded read-only fallback (filled in by deploy time). Leaving
+  // both empty means the page only works in browsers that already
+  // have the app configured. This keeps the public deploy story
+  // unblocked even when the visitor is brand new.
+  const FALLBACK_SB_URL = '';
+  const FALLBACK_SB_KEY = '';
+
+  function sbCfg() {
+    return {
+      url: (localStorage.getItem('lt_supabase_url') || FALLBACK_SB_URL).replace(/\/$/, ''),
+      key: localStorage.getItem('lt_supabase_anon_key') || FALLBACK_SB_KEY,
+    };
+  }
+
+  async function sb(path) {
+    const { url, key } = sbCfg();
+    if (!url || !key) throw new Error('no_supabase_config');
+    const res = await fetch(`${url}/rest/v1${path}`, {
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        Accept: 'application/json',
+      },
+    });
+    if (!res.ok) throw new Error(`supabase_${res.status}`);
+    return res.json();
+  }
+
+  const PLATFORM_LABELS = {
+    bilibili: 'B站', youtube: 'YouTube', weibo: '微博', xiaohongshu: '小红书', other: '其他',
+  };
+  const PLATFORM_COLORS = {
+    bilibili: '#fb7299', youtube: '#ff0000', weibo: '#e6162d', xiaohongshu: '#ff2442', other: '#888888',
+  };
+
+  function fmtDuration(secs) {
+    if (!secs || secs <= 0) return '时长未知';
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    return `${m}m`;
+  }
+  function fmtRelTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    if (days < 1) return '今天';
+    if (days < 30) return `${days} 天前`;
+    if (days < 365) return `${Math.floor(days / 30)} 个月前`;
+    return d.toISOString().slice(0, 10);
+  }
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  }
+
+  function starSvg(filled) {
+    return `<svg viewBox="0 0 24 24" class="${filled ? 'filled' : 'empty'}"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+  }
+  function renderStars(rating, container) {
+    if (!rating) { container.innerHTML = ''; return; }
+    const r = Math.round(rating);
+    container.innerHTML = Array.from({ length: 5 }, (_, i) => starSvg(i < r)).join('');
+  }
+
+  function defaultNickname(userId) {
+    if (!userId) return '学了吖用户';
+    const s = String(userId).replace(/[^a-zA-Z0-9]/g, '').slice(-8) || 'anon';
+    return `学了吖用户#${s}`;
+  }
+
+  // ---------- main ----------
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id') || location.hash.replace(/^#/, '');
+
+  if (!id) {
+    document.getElementById('state-loading').hidden = true;
+    document.getElementById('state-error').hidden = false;
+    return;
+  }
+
+  (async () => {
+    try {
+      const courses = await sb(`/public_courses?id=eq.${id}&select=*&limit=1`);
+      const course = courses[0];
+      if (!course) throw new Error('not_found');
+
+      const ratings = await sb(`/course_ratings?public_course_id=eq.${id}&select=*&order=created_at.desc&limit=50`).catch(() => []);
+
+      renderCourse(course);
+      renderRatings(ratings);
+
+      document.getElementById('state-loading').hidden = true;
+      document.getElementById('content').hidden = false;
+    } catch (e) {
+      console.warn(e);
+      document.getElementById('state-loading').hidden = true;
+      document.getElementById('state-error').hidden = false;
+      if (e.message === 'no_supabase_config') {
+        document.getElementById('err-title').textContent = '需要先配置 Supabase';
+        document.getElementById('err-detail').innerHTML = '请打开 <a href="../app/">主应用</a> 并在设置中填入 Supabase URL 和 anon key 后再访问此页面。';
+      } else if (e.message === 'not_found') {
+        document.getElementById('err-title').textContent = '找不到这门课程';
+        document.getElementById('err-detail').textContent = '这个课程 id 在公共库里不存在，可能已被删除。';
+      } else {
+        document.getElementById('err-title').textContent = '加载失败';
+        document.getElementById('err-detail').textContent = String(e.message || e);
+      }
+    }
+  })();
+
+  function renderCourse(c) {
+    document.title = `${c.title} · 学了吖`;
+    if (c.cover_url) {
+      document.getElementById('cover').innerHTML = `<img src="${escapeHtml(c.cover_url)}" referrerpolicy="no-referrer" alt="">`;
+    }
+    document.getElementById('title').textContent = c.title || '(未命名)';
+
+    const platform = c.platform || 'other';
+    const platformLabel = PLATFORM_LABELS[platform] || platform;
+    const platformColor = PLATFORM_COLORS[platform] || '#888';
+
+    const metaRow = document.getElementById('meta-row');
+    const bits = [
+      `<span class="tag platform" style="background:${platformColor}">${escapeHtml(platformLabel)}</span>`,
+    ];
+    if (c.author) bits.push(`<span>${escapeHtml(c.author)}</span>`);
+    if (c.category_label || c.category) bits.push(`<span class="tag primary">${escapeHtml(c.category_label || c.category)}</span>`);
+    if (Array.isArray(c.tags)) {
+      for (const t of c.tags.slice(0, 4)) bits.push(`<span class="tag">${escapeHtml(t)}</span>`);
+    }
+    metaRow.innerHTML = bits.join('');
+
+    const extra = document.getElementById('meta-extra');
+    const extraBits = [];
+    if (c.institution) extraBits.push(`院校/机构：${escapeHtml(c.institution)}`);
+    if (Array.isArray(c.teachers) && c.teachers.length) extraBits.push(`老师：${c.teachers.map(escapeHtml).join('、')}`);
+    if (c.field) extraBits.push(`领域：${escapeHtml(c.field)}`);
+    if (c.episode_count && c.episode_count > 1) extraBits.push(`${c.episode_count} 集`);
+    extra.innerHTML = extraBits.map(b => `<span>${b}</span>`).join('<span style="opacity:0.4"> · </span>');
+
+    document.getElementById('desc').textContent = c.description || '';
+
+    if (c.url_canonical) {
+      // url_canonical may be a pseudo-scheme like bilibili://bvxxxxxx
+      // Fall back to the canonical itself if no original URL is in the row.
+      const link = c.url_canonical.startsWith('http')
+        ? c.url_canonical
+        : reconstructUrl(c.platform, c.url_canonical);
+      const openEl = document.getElementById('open-url');
+      if (link) {
+        openEl.href = link;
+      } else {
+        openEl.style.display = 'none';
+      }
+    }
+
+    document.getElementById('s-duration').textContent = fmtDuration(c.duration_seconds);
+    document.getElementById('s-learners').textContent = c.learner_count || 0;
+    document.getElementById('s-completed').textContent = c.completed_count || 0;
+    document.getElementById('s-rating').textContent = c.rating_avg ? Number(c.rating_avg).toFixed(1) : '—';
+    document.getElementById('s-rcount').textContent = c.rating_count || 0;
+    renderStars(c.rating_avg || 0, document.getElementById('s-stars'));
+  }
+
+  function reconstructUrl(platform, canonical) {
+    if (!canonical) return null;
+    const m = /^([a-z]+):\/\/(.+)$/.exec(canonical);
+    if (!m) return canonical;
+    const id = m[2];
+    if (platform === 'bilibili') {
+      if (id.startsWith('bv')) return `https://www.bilibili.com/video/${id.toUpperCase().replace('BV', 'BV')}`;
+      if (id.startsWith('av')) return `https://www.bilibili.com/video/av${id.slice(2)}`;
+    }
+    if (platform === 'youtube') {
+      if (id.startsWith('list:')) return `https://www.youtube.com/playlist?list=${id.slice(5)}`;
+      return `https://www.youtube.com/watch?v=${id}`;
+    }
+    if (platform === 'weibo') return `https://weibo.com/u/${id}`;
+    if (platform === 'xiaohongshu') return `https://www.xiaohongshu.com/explore/${id}`;
+    return null;
+  }
+
+  function renderRatings(ratings) {
+    const list = document.getElementById('reviews-list');
+    if (!ratings || !ratings.length) {
+      list.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:18px 0">还没人写过评语，<a href="../app/">去打第一个分</a>。</div>';
+      return;
+    }
+    list.innerHTML = ratings.map(r => `
+      <div class="review">
+        <div class="head">
+          <span class="name">${escapeHtml(defaultNickname(r.user_id))}</span>
+          <span class="stars">${Array.from({length: 5}, (_, i) => starSvg(i < (r.rating || 0))).join('')}</span>
+          <span class="when">${escapeHtml(fmtRelTime(r.created_at))}${r.is_completed ? ' · 已学完' : ''}</span>
+        </div>
+        ${r.comment ? `<div class="body">${escapeHtml(r.comment)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+</script>
+
+</body>
+</html>

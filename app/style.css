@@ -63,19 +63,27 @@ input, textarea { font-family: inherit; }
 }
 .brand-mark {
   width: 32px; height: 32px;
-  background: #111;
+  background: linear-gradient(135deg, #111 0%, #1f2937 60%, #f59e0b 130%);
   color: #fff;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.5px;
+  font-size: 14px;
+  letter-spacing: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 .brand-title {
   font-weight: 600;
   font-size: 15px;
+  color: var(--text);
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 2px;
+  letter-spacing: 0.3px;
 }
 .topbar-actions {
   display: flex;
@@ -725,4 +733,5 @@ input, textarea { font-family: inherit; }
   .stat-value { font-size: 22px; }
   .filter-bar { gap: 6px; }
   .brand-title { display: none; }
+  .brand-sub { display: none; }
 }

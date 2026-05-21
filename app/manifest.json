@@ -1,7 +1,7 @@
 {
-  "name": "网课追踪 Learning Tracker",
-  "short_name": "L/T",
-  "description": "管理碎片化网课的学习清单、进度和领域分布",
+  "name": "学了吖 Xueleia",
+  "short_name": "学了吖",
+  "description": "散落在 B站/油管/微博/小红书 的网课，一统的学习管理 + 公共课程库 + 打卡分享",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

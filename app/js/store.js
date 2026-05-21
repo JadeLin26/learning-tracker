@@ -2,8 +2,13 @@
 // Supabase REST as the cloud mirror that lets the user open the site
 // from any browser and see the same library. The model is identical
 // to the fitness-trainer project.
+//
+// Xueleia (学了吖) upgrade: when a course is added, we also async-link
+// it to the shared `public_courses` library via app/js/public.js so
+// other users can see/rate the course at /c/{public_course_id}.html.
 
 import { uuid, todayStr } from './utils.js';
+import { findOrCreatePublicCourse } from './public.js';
 
 // --- Configuration: stored in localStorage so the user fills it in once
 // after deploying to GitHub Pages. ---
@@ -35,6 +40,14 @@ export function getDeviceId() {
     localStorage.setItem(DEVICE_ID_KEY, id);
   }
   return id;
+}
+
+// In Xueleia, `user_id` is just the public-facing identifier we use
+// when writing to shared tables (course_ratings / user_profiles).
+// For now it's a 1:1 alias of device_id; later we may let the user
+// adopt a stable handle that survives reinstalls.
+export function getUserId() {
+  return getDeviceId();
 }
 
 function sbHeaders() {
@@ -133,6 +146,7 @@ export function addCourse(data) {
     progress_seconds: 0,
     current_episode: 1,
     notes: data.notes || '',
+    public_course_id: data.public_course_id || null,
     added_at: now,
     started_at: null,
     completed_at: null,
@@ -143,7 +157,53 @@ export function addCourse(data) {
   list.push(course);
   saveCourses(list);
   syncCourseToCloud(course, 'insert');
+
+  if (!course.public_course_id) {
+    linkCourseToPublicAsync(course).catch(e => console.warn('[store] link public failed', e));
+  }
   return course;
+}
+
+// Asynchronously associate a freshly-added private course row with
+// the shared public_courses entry (creating it on demand). On success
+// the course is updated locally + in the cloud with public_course_id.
+async function linkCourseToPublicAsync(course) {
+  if (!course || !course.url) return;
+  const meta = {
+    url: course.url,
+    platform: course.platform,
+    external_id: course.external_id,
+    title: course.title,
+    author: course.author,
+    cover_url: course.cover_url,
+    description: course.description,
+    duration_seconds: course.duration_seconds,
+    episode_count: course.episode_count,
+    category: course.category,
+    category_label: course.category_label,
+    tags: course.tags,
+  };
+  const pc = await findOrCreatePublicCourse(meta);
+  if (pc && pc.id) {
+    updateCourse(course.id, { public_course_id: pc.id });
+  }
+}
+
+// One-shot batch backfill: scan every local course without a
+// public_course_id and link them. Useful right after the v2 schema
+// is applied. Returns counts so the UI can toast progress.
+export async function backfillPublicLinks() {
+  const list = loadCourses().filter(c => !c.public_course_id);
+  let ok = 0, fail = 0;
+  for (const c of list) {
+    try {
+      await linkCourseToPublicAsync(c);
+      ok++;
+    } catch {
+      fail++;
+    }
+  }
+  return { total: list.length, ok, fail };
 }
 
 export function updateCourse(id, patch) {
@@ -254,6 +314,7 @@ function courseRow(c) {
     progress_seconds: c.progress_seconds || 0,
     current_episode: c.current_episode || 1,
     notes: c.notes || null,
+    public_course_id: c.public_course_id || null,
     added_at: c.added_at,
     started_at: c.started_at,
     completed_at: c.completed_at,
