@@ -1,0 +1,37 @@
+/* ============================================================
+   Xueleia (学了吖) — design tokens
+   Keep the mono base of the web version, add a warm strip
+   ("打卡完成") color for emphasis.
+   ============================================================ */
+
+$bg: #f5f5f5;
+$surface: #ffffff;
+$border: #e5e5e5;
+$border-strong: #d4d4d4;
+
+$text: #111111;
+$text-muted: #6b7280;
+$text-faint: #9ca3af;
+
+$accent: #2563eb;
+$accent-soft: #dbeafe;
+$warm: #f59e0b;       /* check-in / completion */
+$warm-soft: #fef3c7;
+$danger: #ef4444;
+$success: #10b981;
+
+$star: #f59e0b;
+
+$radius-sm: 12rpx;
+$radius: 20rpx;
+$radius-lg: 28rpx;
+
+$shadow-sm: 0 1rpx 2rpx rgba(0, 0, 0, 0.04);
+$shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+
+/* Platform-specific colors (re-used in course cards / tags). */
+$platform-bilibili: #fb7299;
+$platform-youtube: #ff0000;
+$platform-weibo: #e6162d;
+$platform-xiaohongshu: #ff2442;
+$platform-other: #888888;

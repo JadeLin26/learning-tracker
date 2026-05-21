@@ -1,0 +1,38 @@
+{
+  "name": "学了吖",
+  "appid": "",
+  "description": "散落的网课，一统的学习 — 个人学习管理 + 公共课程库 + 打卡分享",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "transformPx": false,
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3
+  },
+  "h5": {
+    "title": "学了吖",
+    "router": {
+      "mode": "history",
+      "base": "/mp/"
+    }
+  },
+  "mp-weixin": {
+    "appid": "REPLACE_WITH_YOUR_WECHAT_APPID",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "postcss": true,
+      "minified": true
+    },
+    "usingComponents": true,
+    "permission": {
+      "scope.userLocation": {
+        "desc": "用于记录你在哪学课（可选）"
+      }
+    },
+    "requiredPrivateInfos": [],
+    "lazyCodeLoading": "requiredComponents"
+  },
+  "vueVersion": "3"
+}

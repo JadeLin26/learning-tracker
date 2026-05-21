@@ -114,12 +114,23 @@ git push -u origin main
 - Gemini key 存浏览器 localStorage，仅你自己用
 - 没有任何第三方分析、追踪
 
-## 升级到「学了吖」（B 方案，进行中）
+## 路线图
 
-仓库正在从纯个人工具升级为「个人学习管理 + 公共课程库 + 分享打卡」。完整阶段化方案见 [`docs/PLAN-xueleia.md`](docs/PLAN-xueleia.md)。
+仓库正在演进为：**网页版 + 微信小程序 双端**，但**主体验在小程序**。
 
-- **W1（当前）**：改名、加公共课程库表、课程公开详情页静态路由
-- **W2-W6**：评分评语 → 月历卡 → 结业/里程碑卡 → 用户公开主页 → 数据补全 / 上线
+### 小程序版（进行中，主要发力点）
+- 技术栈：**uni-app (Vue 3)**，编译目标主端是微信小程序
+- 完整阶段化方案见 [`docs/PLAN-mp.md`](docs/PLAN-mp.md)（约 8-10 周）
+- 代码在 `mp/` 目录（尚未初始化，MP-W1 进行中）
+
+### 网页版（冻结）
+- `app/` 主应用：W1 阶段完成（改名为「学了吖」+ 公共课程库 + 关联机制），**之后不再迭代**
+- `c/index.html` 公开课程详情页：**继续维护**，作为小程序分享出去后的"非微信场景"兜底页
+- 原网页版计划见 [`docs/PLAN-xueleia.md`](docs/PLAN-xueleia.md)（W2-W6 大部分迁移到小程序）
+
+### Supabase 后端（复用）
+- `docs/supabase-schema-v2.sql` 三张共享表（public_courses / course_ratings / user_profiles）小程序版直接复用
+- `device_id` 字段在小程序里含义升级为 `openid`
 
 ## License
 
