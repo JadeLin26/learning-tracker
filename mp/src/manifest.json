@@ -18,7 +18,7 @@
     }
   },
   "mp-weixin": {
-    "appid": "REPLACE_WITH_YOUR_WECHAT_APPID",
+    "appid": "wx3825ce114ce43850",
     "setting": {
       "urlCheck": false,
       "es6": true,
